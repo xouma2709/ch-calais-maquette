@@ -898,27 +898,12 @@
       `;
     }
 
-    // --- VUE MOBILE (390px) VIVANTE ---
+    // --- 6 VUES MOBILES (390px) VRAIMENT DISTINCTES ---
     function renderMobileView() {
       const active = poles.find(p => p.id === activePoleId);
-      const mobileHome = `
-        <div class="relative h-40 overflow-hidden">
-          <img src="${currentVariant === 2 ? IMG.maternite : IMG.equipe}" alt="CH Calais" class="w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-t from-white via-white/30 to-transparent"></div>
-        </div>
-        <div class="px-4 pb-4 -mt-6 relative z-10 space-y-3 border-b border-[#ece8e4]">
-          <h1 class="text-xl font-bold leading-tight">Tous engagés pour <span class="text-[#c70777]">votre santé</span>.</h1>
-          <div class="flex items-center bg-white rounded-xl border border-[#dcd6d0] p-1 shadow-xs">
-            <input id="ms" type="text" placeholder="Rechercher un service..." class="w-full px-2.5 py-1.5 text-xs focus:outline-none" />
-            <button onclick="nav('offre',{q:document.getElementById('ms').value})" class="px-3 py-1.5 rounded-lg bg-[#c70777] text-white text-xs font-bold cursor-pointer">OK</button>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="nav('rdv')" class="p-3 rounded-xl bg-[#c70777] text-white text-left cursor-pointer"><div class="text-xs font-bold">Prendre RDV</div><div class="text-[10px] text-white/80">Consultations</div></button>
-            <button onclick="nav('urgences')" class="p-3 rounded-xl bg-[#4ba499] text-white text-left cursor-pointer"><div class="text-xs font-bold">Urgences</div><div class="text-[10px] text-white/80">24h/24 • SAMU 15</div></button>
-            <button onclick="nav('paiement')" class="p-3 rounded-xl bg-[#0083a1] text-white text-left cursor-pointer"><div class="text-xs font-bold">Paiement</div><div class="text-[10px] text-white/80">PayFiP en ligne</div></button>
-            <button onclick="nav('sejour')" class="p-3 rounded-xl bg-[#75529d] text-white text-left cursor-pointer"><div class="text-xs font-bold">Mon séjour</div><div class="text-[10px] text-white/80">Visites &amp; accès</div></button>
-          </div>
-        </div>
+      const variantNames = { 1: '1. Éditorial', 2: '2. Lumineuse', 3: '3. Portail', 4: '4. Parcours', 5: '5. Magazine', 6: '6. Signature' };
+
+      const mobilePolesAndNews = `
         <div class="p-4 border-b border-[#ece8e4]">
           <div class="flex items-center justify-between mb-2"><div class="text-base font-bold">Nos 7 pôles</div><button onclick="nav('offre')" class="text-xs font-bold text-[#c70777] cursor-pointer">Tout voir →</button></div>
           <div class="flex gap-2 overflow-x-auto pb-2">${poles.map(p => `<button onclick="activePoleId='${p.id}';render();" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border-2 shrink-0 cursor-pointer" style="${p.id===activePoleId?`background:${p.color};color:#fff;border-color:${p.color};`:'background:#faf9f8;border-color:transparent;'}">${p.name}</button>`).join('')}</div>
@@ -930,9 +915,120 @@
         </div>
       `;
 
+      let mobileHero = '';
+      if (currentVariant === 1) {
+        mobileHero = `
+          <div class="p-4 bg-[#fdf6fa] border-b border-[#f0dce7] space-y-3.5">
+            <div class="relative rounded-2xl overflow-hidden shadow-sm border-2 border-white">
+              <img src="${IMG.equipe}" class="w-full h-36 object-cover" />
+              <span class="absolute bottom-2 left-2 px-2.5 py-1 rounded-full bg-white/95 text-[10px] font-bold text-[#2d2926]">● 2 400 professionnels 24h/24</span>
+            </div>
+            <h1 class="text-xl font-bold leading-tight">Tous engagés pour <span class="text-[#c70777]">votre santé</span>.</h1>
+            <div class="flex items-center bg-white rounded-xl border border-[#c70777]/25 p-1">
+              <input id="ms" type="text" placeholder="Rechercher un service..." class="w-full px-2.5 py-1.5 text-xs focus:outline-none" />
+              <button onclick="nav('offre',{q:document.getElementById('ms').value})" class="px-3 py-1.5 rounded-lg bg-[#c70777] text-white text-xs font-bold cursor-pointer">OK</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="nav('rdv')" class="p-3 rounded-xl bg-[#c70777] text-white text-left cursor-pointer"><div class="text-xs font-bold">Prendre RDV</div><div class="text-[10px] text-white/80">En ligne →</div></button>
+              <button onclick="nav('urgences')" class="p-3 rounded-xl bg-[#4ba499] text-white text-left cursor-pointer"><div class="text-xs font-bold">Urgences</div><div class="text-[10px] text-white/80">24h/24 →</div></button>
+              <button onclick="nav('paiement')" class="p-3 rounded-xl bg-[#0083a1] text-white text-left cursor-pointer"><div class="text-xs font-bold">Paiement</div><div class="text-[10px] text-white/80">PayFiP →</div></button>
+              <button onclick="nav('sejour')" class="p-3 rounded-xl bg-[#75529d] text-white text-left cursor-pointer"><div class="text-xs font-bold">Mon séjour</div><div class="text-[10px] text-white/80">Visites →</div></button>
+            </div>
+          </div>`;
+      } else if (currentVariant === 2) {
+        mobileHero = `
+          <div class="relative overflow-hidden border-b border-[#e8e4e0]">
+            <img src="${IMG.maternite}" class="absolute inset-0 w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-white/80"></div>
+            <div class="relative z-10 p-5 pb-10 text-center space-y-3">
+              <h1 class="text-xl font-extrabold text-[#2d2926]">Centre Hospitalier de Calais</h1>
+              <p class="text-xs text-[#3d3835]">Humanité, proximité et excellence médicale.</p>
+              <div class="flex items-center bg-white rounded-full p-1 shadow-md border border-[#e5e0db]">
+                <input id="ms" type="text" placeholder="Service, examen..." class="w-full px-3 py-1.5 text-xs focus:outline-none bg-transparent" />
+                <button onclick="nav('offre',{q:document.getElementById('ms').value})" class="px-3.5 py-1.5 rounded-full bg-[#c70777] text-white text-xs font-bold cursor-pointer">OK</button>
+              </div>
+            </div>
+          </div>
+          <div class="px-4 -mt-5 relative z-20 grid grid-cols-2 gap-2.5 pb-4 border-b border-[#ece8e4]">
+            <button onclick="nav('rdv')" class="bg-white rounded-xl p-3 shadow-md border-t-4 border-[#c70777] text-left cursor-pointer"><div class="text-xs font-bold">Prendre RDV</div><div class="text-[10px] text-[#766f6c]">Consultations →</div></button>
+            <button onclick="nav('urgences')" class="bg-white rounded-xl p-3 shadow-md border-t-4 border-[#4ba499] text-left cursor-pointer"><div class="text-xs font-bold">Urgences</div><div class="text-[10px] text-[#766f6c]">SAMU 15 →</div></button>
+            <button onclick="nav('paiement')" class="bg-white rounded-xl p-3 shadow-md border-t-4 border-[#0083a1] text-left cursor-pointer"><div class="text-xs font-bold">Paiement</div><div class="text-[10px] text-[#766f6c]">PayFiP →</div></button>
+            <button onclick="nav('sejour')" class="bg-white rounded-xl p-3 shadow-md border-t-4 border-[#75529d] text-left cursor-pointer"><div class="text-xs font-bold">Mon séjour</div><div class="text-[10px] text-[#766f6c]">Visites →</div></button>
+          </div>`;
+      } else if (currentVariant === 3) {
+        mobileHero = `
+          <div class="p-4 bg-white border-b border-[#ece8e4] space-y-3">
+            <h1 class="text-lg font-extrabold leading-snug">Tous engagés pour <span class="text-[#c70777]">votre santé</span>.</h1>
+            <div class="space-y-2">
+              <button onclick="nav('rdv')" class="w-full p-3.5 rounded-2xl bg-[#c70777] text-white flex items-center justify-between cursor-pointer"><div class="text-left"><div class="text-sm font-bold">Prendre rendez-vous</div><div class="text-[11px] text-white/80">Consultations &amp; examens</div></div><span>→</span></button>
+              <button onclick="nav('urgences')" class="w-full p-3.5 rounded-2xl bg-[#4ba499] text-white flex items-center justify-between cursor-pointer"><div class="text-left"><div class="text-sm font-bold">Venir aux Urgences</div><div class="text-[11px] text-white/80">Adultes, pédiatrie, psy • 24h/24</div></div><span>→</span></button>
+              <button onclick="nav('paiement')" class="w-full p-3.5 rounded-2xl bg-[#0083a1] text-white flex items-center justify-between cursor-pointer"><div class="text-left"><div class="text-sm font-bold">Paiement en ligne</div><div class="text-[11px] text-white/80">Portail sécurisé PayFiP</div></div><span>→</span></button>
+              <button onclick="nav('sejour')" class="w-full p-3.5 rounded-2xl bg-[#75529d] text-white flex items-center justify-between cursor-pointer"><div class="text-left"><div class="text-sm font-bold">Mon séjour à l'hôpital</div><div class="text-[11px] text-white/80">Pré-admission &amp; visites</div></div><span>→</span></button>
+            </div>
+          </div>`;
+      } else if (currentVariant === 4) {
+        const mProfs = {
+          patient: { t: 'Préparez sereinement votre consultation.', a: [['Prendre RDV','rdv'],['Trouver un service','offre'],['Payer en ligne','paiement']] },
+          parent: { t: 'Bienvenue à la Maternité du CH Calais.', a: [['Notre maternité','service'],['Salon familles','article'],['Urgences pédiatrie','urgences']] },
+          visiteur: { t: 'Infos visites & accès en toute simplicité.', a: [['Horaires & Accès','sejour'],['Fonds Clément','fonds'],['Urgences','urgences']] },
+          pro: { t: 'Rejoignez nos 2 400 professionnels.', a: [['Offres d\'emploi','recrutement'],['Nos 7 pôles','offre'],['Actualités','actualites']] }
+        };
+        const mp = mProfs[v4Profile] || mProfs.patient;
+        mobileHero = `
+          <div class="p-4 bg-[#faf8f5] border-b border-[#ece7e0] space-y-3">
+            <h1 class="text-lg font-bold">Vous venez en tant que…</h1>
+            <div class="flex gap-1.5 overflow-x-auto pb-1">
+              ${[['patient','Patient'],['parent','Famille'],['visiteur','Visiteur'],['pro','Candidat']].map(([k,lbl]) => `<button onclick="v4Profile='${k}';render();" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 cursor-pointer ${v4Profile===k?'bg-[#c70777] text-white':'bg-white border border-[#e0d9d0] text-[#5c5653]'}">${lbl}</button>`).join('')}
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-[#ece7e0] space-y-3 shadow-xs">
+              <div class="text-sm font-bold">${mp.t}</div>
+              <div class="space-y-1.5">${mp.a.map(([lbl,pg]) => `<button onclick="nav('${pg}')" class="w-full px-3 py-2 rounded-xl bg-[#faf8f5] text-xs font-bold flex justify-between cursor-pointer"><span>${lbl}</span><span class="text-[#c70777]">→</span></button>`).join('')}</div>
+            </div>
+            <img src="${v4Profile==='parent'?IMG.maternite:IMG.equipe}" class="w-full h-32 object-cover rounded-2xl" />
+          </div>`;
+      } else if (currentVariant === 5) {
+        mobileHero = `
+          <div class="p-4 bg-[#fbfaf8] border-b border-[#ece7e0] space-y-3.5">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-[#c70777]">Le Mag' Santé • CH Calais</span>
+            <h1 class="text-2xl font-light leading-tight">Prendre soin de vous, avec <strong class="font-bold text-[#c70777]">humanité</strong>.</h1>
+            <div class="grid grid-cols-2 gap-2">
+              <img src="${IMG.equipe}" class="w-full h-32 object-cover rounded-2xl" />
+              <img src="${IMG.maternite}" class="w-full h-32 object-cover rounded-2xl" />
+            </div>
+            <div class="bg-white rounded-2xl p-3 border border-[#e8e2da] space-y-2">
+              <div class="text-[10px] font-bold uppercase text-[#766f6c]">Je souhaite…</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="nav('rdv')" class="px-3 py-1.5 rounded-full bg-[#c70777] text-white text-[11px] font-bold cursor-pointer">Prendre RDV</button>
+                <button onclick="nav('offre')" class="px-3 py-1.5 rounded-full bg-[#faf8f5] border border-[#e5dfd7] text-[11px] font-bold cursor-pointer">Un service</button>
+                <button onclick="nav('sejour')" class="px-3 py-1.5 rounded-full bg-[#faf8f5] border border-[#e5dfd7] text-[11px] font-bold cursor-pointer">Mon séjour</button>
+                <button onclick="nav('paiement')" class="px-3 py-1.5 rounded-full bg-[#faf8f5] border border-[#e5dfd7] text-[11px] font-bold cursor-pointer">Payer</button>
+              </div>
+            </div>
+          </div>`;
+      } else {
+        mobileHero = `
+          <div class="relative h-44 overflow-hidden">
+            <img src="${IMG.equipe}" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-white via-white/50 to-transparent"></div>
+          </div>
+          <div class="px-4 pb-4 -mt-10 relative z-10 space-y-3 border-b border-[#ece8e4]">
+            <h1 class="text-2xl font-extrabold leading-tight">Votre santé, notre <span class="text-[#c70777]">engagement</span>.</h1>
+            <div class="flex items-center bg-white rounded-2xl p-1 shadow-md border border-[#e5e0db]">
+              <input id="ms" type="text" placeholder="Rechercher un service..." class="w-full px-3 py-2 text-xs focus:outline-none" />
+              <button onclick="nav('offre',{q:document.getElementById('ms').value})" class="px-3.5 py-2 rounded-xl bg-[#c70777] text-white text-xs font-bold cursor-pointer">OK</button>
+            </div>
+            <div class="flex gap-2 overflow-x-auto pb-1">
+              <button onclick="nav('rdv')" class="px-3.5 py-2 rounded-full bg-[#c70777] text-white text-xs font-bold shrink-0 cursor-pointer">📅 Prendre RDV</button>
+              <button onclick="nav('urgences')" class="px-3.5 py-2 rounded-full bg-[#4ba499] text-white text-xs font-bold shrink-0 cursor-pointer">🏥 Urgences</button>
+              <button onclick="nav('paiement')" class="px-3.5 py-2 rounded-full bg-white border border-[#0083a1]/30 text-[#0083a1] text-xs font-bold shrink-0 cursor-pointer">💳 Paiement</button>
+              <button onclick="nav('sejour')" class="px-3.5 py-2 rounded-full bg-white border border-[#75529d]/30 text-[#75529d] text-xs font-bold shrink-0 cursor-pointer">🛏️ Mon séjour</button>
+            </div>
+          </div>`;
+      }
+
       return `
         <div class="mobile-stage">
-          <div class="mb-3"><span class="inline-block px-3 py-1 rounded-full bg-white border border-[#dcd6d0] text-xs font-bold shadow-xs">Mobile (390px) • Variante ${currentVariant}</span></div>
+          <div class="mb-3"><span class="inline-block px-3 py-1 rounded-full bg-white border border-[#dcd6d0] text-xs font-bold shadow-xs">Mobile (390px) • ${variantNames[currentVariant]}</span></div>
           <div class="phone-frame">
             ${showAlert ? `<div class="bg-[#2d2926] text-white text-[11px] px-3 py-1.5 flex items-center justify-between shrink-0"><span class="truncate"><strong class="text-[#f7a600]">INFO :</strong> Masque recommandé.</span><button onclick="showAlert=false;render();" class="cursor-pointer">✕</button></div>` : ''}
             <div class="bg-white px-3.5 py-2.5 flex items-center justify-between border-b border-[#ece8e4] shrink-0">
@@ -942,9 +1038,11 @@
                 <button onclick="mobileMenuOpen=!mobileMenuOpen;render();" class="p-1.5 rounded-lg bg-[#f5f3f1] cursor-pointer">☰</button>
               </div>
             </div>
+            ${currentVariant === 2 ? `<div class="bg-[#c70777] text-white text-[11px] font-bold px-3 py-2 flex gap-4 overflow-x-auto whitespace-nowrap shrink-0"><button onclick="nav('home')">Accueil</button><button onclick="nav('offre')">Offre de soins</button><button onclick="nav('urgences')">Urgences</button><button onclick="nav('sejour')">Mon séjour</button><button onclick="nav('actualites')">Actualités</button></div>` : ''}
+            ${currentVariant === 3 ? `<div class="bg-[#f5f3f1] px-3 py-2 border-b border-[#e5e0db] shrink-0"><div class="flex items-center bg-white rounded-full px-3 py-1 border border-[#dcd6d0]"><input id="m3s" type="text" placeholder="Rechercher un service..." class="w-full text-xs focus:outline-none" /><button onclick="nav('offre',{q:document.getElementById('m3s').value})" class="text-[#c70777] font-bold text-xs ml-1">OK</button></div></div>` : ''}
             ${mobileMenuOpen ? `<div class="bg-[#faf9f8] border-b border-[#e8e4e0] p-4 space-y-2 text-xs font-bold shrink-0"><button onclick="nav('home')" class="block w-full text-left py-1 text-[#c70777]">Accueil</button><button onclick="nav('offre')" class="block w-full text-left py-1">Offre de soins</button><button onclick="nav('urgences')" class="block w-full text-left py-1">Urgences 24h/24</button><button onclick="nav('sejour')" class="block w-full text-left py-1">Mon séjour &amp; Visites</button><button onclick="nav('paiement')" class="block w-full text-left py-1">Paiement en ligne</button><button onclick="nav('actualites')" class="block w-full text-left py-1">Actualités</button><button onclick="nav('fonds')" class="block w-full text-left py-1">Fonds Clément</button><button onclick="nav('recrutement')" class="block w-full text-left py-1">Recrutement</button></div>` : ''}
             <div class="phone-scroll bg-white">
-              ${currentPage === 'home' ? mobileHome : renderPageContent(true)}
+              ${currentPage === 'home' ? (mobileHero + mobilePolesAndNews) : renderPageContent(true)}
               <div class="bg-[#2d2926] text-white/80 p-4 text-xs space-y-2 mt-4"><div class="font-bold text-white">CH Dr Jean Eric TECHER — Calais</div><div>1601 Bd des Justes, 62107 Calais • 03 21 46 33 33</div>${socialIcons(true)}</div>
             </div>
             <div class="bg-white border-t border-[#e8e4e0] px-3 py-2 grid grid-cols-3 gap-2 text-[11px] font-bold text-center shrink-0">
