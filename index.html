@@ -49,6 +49,8 @@
     <button onclick="setVariant(1)" id="var-btn-1" class="px-3 py-1.5 rounded-full font-semibold bg-[#c70777] text-white cursor-pointer">1. Éditorial</button>
     <button onclick="setVariant(2)" id="var-btn-2" class="px-3 py-1.5 rounded-full font-semibold text-white/80 hover:bg-white/10 cursor-pointer">2. Lumineuse</button>
     <button onclick="setVariant(3)" id="var-btn-3" class="px-3 py-1.5 rounded-full font-semibold text-white/80 hover:bg-white/10 cursor-pointer">3. Portail</button>
+    <button onclick="setVariant(4)" id="var-btn-4" class="px-3 py-1.5 rounded-full font-semibold text-white/80 hover:bg-white/10 cursor-pointer">4. Parcours</button>
+    <button onclick="setVariant(5)" id="var-btn-5" class="px-3 py-1.5 rounded-full font-semibold text-white/80 hover:bg-white/10 cursor-pointer">5. Magazine</button>
     <span class="w-px h-4 bg-white/20 mx-1"></span>
     <button onclick="setDevice('desktop')" id="dev-desktop" class="px-3 py-1.5 rounded-full font-semibold bg-white text-[#1f1c1a] cursor-pointer">Desktop</button>
     <button onclick="setDevice('mobile')" id="dev-mobile" class="px-3 py-1.5 rounded-full font-semibold text-white/80 hover:bg-white/10 cursor-pointer">Mobile (390px)</button>
@@ -63,6 +65,7 @@
     let pageParams = {};
     let activePoleId = 'femme';
     let showAlert = true;
+    let v4Profile = 'patient';
     let mobileMenuOpen = false;
     let jobFilter = 'all';
     let newsFilter = 'all';
@@ -146,7 +149,7 @@
     function setVariant(v) {
       currentVariant = v;
       currentPage = 'home';
-      [1,2,3].forEach(i => {
+      [1,2,3,4,5].forEach(i => {
         document.getElementById(`var-btn-${i}`).className = i === v
           ? 'px-3 py-1.5 rounded-full font-semibold bg-[#c70777] text-white cursor-pointer'
           : 'px-3 py-1.5 rounded-full font-semibold text-white/80 hover:bg-white/10 cursor-pointer';
@@ -231,6 +234,50 @@
               <button onclick="nav('fonds')" class="hover:underline cursor-pointer shrink-0">Fonds Clément</button>
               <button onclick="nav('recrutement')" class="hover:underline cursor-pointer shrink-0">Recrutement</button>
             </nav>
+          </div>
+        `;
+      }
+
+      if (currentVariant === 4) {
+        return `
+          <div class="fixed top-0 left-0 right-0 z-40">
+            ${alertHtml}
+            <div class="px-6 lg:px-12 py-3 flex items-center justify-between gap-4">
+              <button onclick="nav('home')" class="bg-white/95 backdrop-blur px-4 py-2 rounded-full shadow-md border border-[#ece8e4] cursor-pointer">${logoSVG(true)}</button>
+              <nav class="hidden lg:flex items-center gap-1 bg-white/95 backdrop-blur px-2 py-1.5 rounded-full shadow-md border border-[#ece8e4] text-xs font-bold text-[#3d3835]">
+                <button onclick="nav('home')" class="px-3.5 py-2 rounded-full ${currentPage==='home'?'bg-[#c70777] text-white':'hover:bg-[#f5f3f1]'} cursor-pointer">Accueil</button>
+                <button onclick="nav('offre')" class="px-3.5 py-2 rounded-full ${currentPage==='offre'?'bg-[#c70777] text-white':'hover:bg-[#f5f3f1]'} cursor-pointer">Offre de soins</button>
+                <button onclick="nav('sejour')" class="px-3.5 py-2 rounded-full ${currentPage==='sejour'?'bg-[#c70777] text-white':'hover:bg-[#f5f3f1]'} cursor-pointer">Mon séjour</button>
+                <button onclick="nav('urgences')" class="px-3.5 py-2 rounded-full ${currentPage==='urgences'?'bg-[#4ba499] text-white':'hover:bg-[#f5f3f1]'} cursor-pointer">Urgences</button>
+                <button onclick="nav('actualites')" class="px-3.5 py-2 rounded-full ${currentPage==='actualites'?'bg-[#c70777] text-white':'hover:bg-[#f5f3f1]'} cursor-pointer">Actualités</button>
+                <button onclick="nav('recrutement')" class="px-3.5 py-2 rounded-full ${currentPage==='recrutement'?'bg-[#c70777] text-white':'hover:bg-[#f5f3f1]'} cursor-pointer">Recrutement</button>
+              </nav>
+              <div class="flex items-center gap-2 bg-white/95 backdrop-blur px-3 py-2 rounded-full shadow-md border border-[#ece8e4]">
+                <div class="hidden sm:block pr-1">${socialIcons(false)}</div>
+                <button onclick="nav('rdv')" class="px-4 py-1.5 rounded-full bg-[#c70777] text-white text-xs font-bold cursor-pointer">Prendre RDV</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (currentVariant === 5) {
+        return `
+          <div class="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-b border-[#ece8e4]">
+            ${alertHtml}
+            <header class="px-6 lg:px-12 h-18 py-3 flex items-center justify-between gap-4">
+              <button onclick="nav('home')" class="cursor-pointer">${logoSVG()}</button>
+              <div class="hidden md:flex items-center gap-8 text-sm font-medium text-[#5c5653]">
+                <button onclick="nav('offre')" class="hover:text-[#c70777] cursor-pointer">Soins &amp; Pôles</button>
+                <button onclick="nav('sejour')" class="hover:text-[#c70777] cursor-pointer">Préparer ma venue</button>
+                <button onclick="nav('actualites')" class="hover:text-[#c70777] cursor-pointer">Le Mag' Santé</button>
+                <button onclick="nav('fonds')" class="hover:text-[#c70777] cursor-pointer">Fonds Clément</button>
+              </div>
+              <div class="flex items-center gap-3">
+                <button onclick="nav('urgences')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#4ba499]/12 text-[#4ba499] text-xs font-bold cursor-pointer">Urgences 24h/24</button>
+                <button onclick="nav('rdv')" class="px-5 py-2 rounded-full bg-[#2d2926] hover:bg-[#c70777] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer">Prendre RDV</button>
+              </div>
+            </header>
           </div>
         `;
       }
@@ -623,6 +670,154 @@
                 <button onclick="nav('urgences')" class="card-lift bg-white rounded-2xl p-6 shadow-md border-t-4 border-[#4ba499] text-left cursor-pointer"><div class="text-xs font-bold uppercase text-[#4ba499]">24h/24 • 7j/7</div><div class="text-lg font-bold mt-1">Urgences &amp; Garde</div><div class="text-xs text-[#766f6c] mt-1">Consignes &amp; SAMU 15 →</div></button>
                 <button onclick="nav('paiement')" class="card-lift bg-white rounded-2xl p-6 shadow-md border-t-4 border-[#0083a1] text-left cursor-pointer"><div class="text-xs font-bold uppercase text-[#0083a1]">Facturation</div><div class="text-lg font-bold mt-1">Paiement en ligne</div><div class="text-xs text-[#766f6c] mt-1">Portail PayFiP →</div></button>
                 <button onclick="nav('sejour')" class="card-lift bg-white rounded-2xl p-6 shadow-md border-t-4 border-[#75529d] text-left cursor-pointer"><div class="text-xs font-bold uppercase text-[#75529d]">Hospitalisation</div><div class="text-lg font-bold mt-1">Préparer mon séjour</div><div class="text-xs text-[#766f6c] mt-1">Visites &amp; pré-admission →</div></button>
+              </div>
+            </section>
+            ${renderPolesDesktop()}
+            ${renderBottomDesktop()}
+          </div>
+        `;
+      }
+
+      if (currentVariant === 4) {
+        const profiles = {
+          patient: {
+            title: 'Préparez sereinement votre consultation ou votre séjour.',
+            color: '#c70777',
+            actions: [
+              { lbl: 'Prendre rendez-vous', sub: 'En ligne ou secrétariat', page: 'rdv' },
+              { lbl: 'Trouver un service', sub: 'Annuaire des 7 pôles', page: 'offre' },
+              { lbl: 'Payer une facture', sub: 'Portail PayFiP sécurisé', page: 'paiement' }
+            ]
+          },
+          parent: {
+            title: 'Bienvenue à la Maternité et en Pédiatrie du CH Calais.',
+            color: '#ea5466',
+            actions: [
+              { lbl: 'Découvrir notre maternité', sub: 'Visite, suivi & équipe', page: 'service', params: { name: 'Notre maternité', pole: 'Femme mère-enfant', color: '#ea5466' } },
+              { lbl: 'Salon des familles', sub: 'Un espace chaleureux', page: 'article', params: { id: 'salon' } },
+              { lbl: 'Urgences pédiatriques', sub: 'Accueil 24h/24', page: 'urgences' }
+            ]
+          },
+          visiteur: {
+            title: 'Toutes les infos pour rendre visite à un proche en toute simplicité.',
+            color: '#4ba499',
+            actions: [
+              { lbl: 'Horaires de visite & Accès', sub: '13h30 – 20h00 • Parking gratuit', page: 'sejour' },
+              { lbl: 'Consignes sanitaires', sub: 'Infos visiteurs', page: 'sejour' },
+              { lbl: 'Soutenir le Fonds Clément', sub: 'Bien-être des patients', page: 'fonds' }
+            ]
+          },
+          pro: {
+            title: 'Rejoignez nos 2 400 professionnels au service du Calaisis.',
+            color: '#0083a1',
+            actions: [
+              { lbl: 'Voir nos offres d\'emploi', sub: 'Médical, paramédical, admin', page: 'recrutement' },
+              { lbl: 'Découvrir nos 7 pôles', sub: 'Plateaux techniques & services', page: 'offre' },
+              { lbl: 'Actualités & Innovations', sub: 'Projets médicaux', page: 'actualites' }
+            ]
+          }
+        };
+        const prof = profiles[v4Profile] || profiles.patient;
+        return `
+          <div class="${showAlert ? 'pt-[116px]' : 'pt-[84px]'}">
+            <section class="w-full bg-[#faf8f5] border-b border-[#ece7e0] px-6 lg:px-12 py-10 lg:py-14">
+              <div class="mb-8 space-y-4">
+                <span class="inline-block px-3 py-1 rounded-full bg-white border border-[#e5dfd7] text-xs font-bold text-[#766f6c]">Variante 4 — Parcours de Vie &amp; Bento lumineux</span>
+                <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-[#2d2926]">
+                  Bonjour, vous venez aujourd'hui en tant que…
+                </h1>
+                <!-- Sélecteur de profil bienveillant -->
+                <div class="flex flex-wrap gap-2.5 pt-1">
+                  ${[['patient','Patient'],['parent','Futur parent / Famille'],['visiteur','Visiteur / Proche'],['pro','Candidat / Pro']].map(([k,lbl]) => `
+                    <button onclick="v4Profile='${k}';render();" class="px-5 py-2.5 rounded-full text-sm font-bold transition-all cursor-pointer ${v4Profile===k ? 'bg-[#c70777] text-white shadow-md' : 'bg-white border border-[#e0d9d0] text-[#5c5653] hover:border-[#c70777]'}">${lbl}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Grille Bento Lumineuse -->
+              <div class="grid lg:grid-cols-12 gap-5">
+                <!-- Grande carte parcours personnalisé -->
+                <div class="lg:col-span-7 bg-white rounded-[2rem] p-7 sm:p-8 border border-[#ece7e0] shadow-sm flex flex-col justify-between gap-6">
+                  <div>
+                    <div class="w-12 h-1.5 rounded-full mb-4" style="background:${prof.color};"></div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-[#2d2926] leading-snug">${prof.title}</h2>
+                  </div>
+                  <div class="grid sm:grid-cols-3 gap-3">
+                    ${prof.actions.map(a => `
+                      <button onclick='nav("${a.page}", ${JSON.stringify(a.params || {})})' class="card-lift p-4 rounded-2xl bg-[#faf8f5] hover:bg-white border border-[#ece7e0] hover:border-[#c70777] text-left cursor-pointer">
+                        <div class="font-bold text-sm text-[#2d2926]">${a.lbl}</div>
+                        <div class="text-xs text-[#766f6c] mt-1">${a.sub} →</div>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Carte photo chaleureuse + Urgences -->
+                <div class="lg:col-span-5 grid grid-rows-2 gap-5">
+                  <div class="rounded-[2rem] overflow-hidden relative shadow-sm min-h-[190px]">
+                    <img src="${v4Profile==='parent' ? IMG.maternite : IMG.equipe}" alt="CH Calais" class="w-full h-full object-cover" />
+                    <div class="absolute bottom-3 left-3 right-3 bg-white/92 backdrop-blur rounded-2xl px-4 py-2.5 flex items-center justify-between">
+                      <span class="text-xs font-bold text-[#2d2926]">Une équipe humaine à votre écoute</span>
+                      <button onclick="nav('offre')" class="text-xs font-bold text-[#c70777] cursor-pointer">Nos services →</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-4">
+                    <button onclick="nav('urgences')" class="card-lift rounded-[2rem] p-5 bg-[#4ba499] text-white text-left flex flex-col justify-between cursor-pointer">
+                      <span class="text-xs font-bold uppercase text-white/80">24h/24 • 7j/7</span>
+                      <div><div class="text-lg font-bold">Urgences</div><div class="text-xs text-white/85">SAMU 15 →</div></div>
+                    </button>
+                    <button onclick="nav('rdv')" class="card-lift rounded-[2rem] p-5 bg-[#c70777] text-white text-left flex flex-col justify-between cursor-pointer">
+                      <span class="text-xs font-bold uppercase text-white/80">Rapide</span>
+                      <div><div class="text-lg font-bold">Prendre RDV</div><div class="text-xs text-white/85">En ligne →</div></div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+            ${renderPolesDesktop()}
+            ${renderBottomDesktop()}
+          </div>
+        `;
+      }
+
+      if (currentVariant === 5) {
+        return `
+          <div class="${showAlert ? 'pt-[110px]' : 'pt-[76px]'}">
+            <section class="w-full bg-[#fbfaf8] border-b border-[#ece7e0] px-6 lg:px-12 py-12 lg:py-16">
+              <div class="grid lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-6 space-y-6">
+                  <span class="inline-block text-xs font-bold uppercase tracking-[0.15em] text-[#c70777]">Variante 5 — Magazine Santé &amp; Lumière</span>
+                  <h1 class="text-4xl sm:text-5xl lg:text-6xl font-light tracking-tight text-[#2d2926] leading-[1.08]">
+                    Prendre soin de vous, avec <strong class="font-bold text-[#c70777]">humanité</strong> et clarté.
+                  </h1>
+                  <p class="text-base sm:text-lg text-[#5c5653] leading-relaxed max-w-xl">
+                    Au Centre Hospitalier de Calais, chaque parcours est pensé pour vous rassurer, vous guider et vous accompagner à chaque étape de la vie.
+                  </p>
+                  <!-- Ruban guidé "Je souhaite..." -->
+                  <div class="bg-white rounded-3xl p-4 border border-[#e8e2da] shadow-sm space-y-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#766f6c] px-2">Je souhaite…</div>
+                    <div class="flex flex-wrap gap-2">
+                      <button onclick="nav('rdv')" class="px-4 py-2 rounded-full bg-[#c70777] text-white text-xs font-bold cursor-pointer">Prendre rendez-vous</button>
+                      <button onclick="nav('offre')" class="px-4 py-2 rounded-full bg-[#faf8f5] hover:bg-[#c70777]/10 border border-[#e5dfd7] text-xs font-bold cursor-pointer">Trouver un service</button>
+                      <button onclick="nav('sejour')" class="px-4 py-2 rounded-full bg-[#faf8f5] hover:bg-[#75529d]/10 border border-[#e5dfd7] text-xs font-bold cursor-pointer">Préparer mon séjour</button>
+                      <button onclick="nav('paiement')" class="px-4 py-2 rounded-full bg-[#faf8f5] hover:bg-[#0083a1]/10 border border-[#e5dfd7] text-xs font-bold cursor-pointer">Payer en ligne</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mosaïque photo apaisante & lumineuse -->
+                <div class="lg:col-span-6 grid grid-cols-12 gap-4">
+                  <div class="col-span-7">
+                    <img src="${IMG.equipe}" alt="Équipe soignante" class="w-full h-[360px] object-cover rounded-[2.5rem] shadow-lg" />
+                  </div>
+                  <div class="col-span-5 flex flex-col gap-4">
+                    <img src="${IMG.maternite}" alt="Maternité lumineuse" class="w-full h-[210px] object-cover rounded-[2rem] shadow-md" />
+                    <button onclick="nav('fonds')" class="flex-1 rounded-[2rem] bg-[#fdf4f8] border border-[#f0dce7] p-5 text-left flex flex-col justify-between hover:border-[#c70777] transition-colors cursor-pointer">
+                      <span class="text-[11px] font-bold uppercase text-[#c70777]">Solidarité</span>
+                      <div class="text-sm font-bold text-[#2d2926]">Découvrir le Fonds Clément →</div>
+                    </button>
+                  </div>
+                </div>
               </div>
             </section>
             ${renderPolesDesktop()}
