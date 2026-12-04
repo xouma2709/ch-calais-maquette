@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototype Complet Desktop &amp; Mobile — CH Dr Jean Eric TECHER Calais</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #2d2926;
+      background-color: #ffffff;
+    }
+    .font-large { font-size: 110%; }
+    .mobile-stage {
+      background: #eceae7;
+      min-height: 100vh;
+      padding: 20px 16px 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .phone-frame {
+      width: 390px;
+      max-width: 100%;
+      height: 780px;
+      background: #ffffff;
+      border-radius: 38px;
+      border: 10px solid #1f1c1a;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.22);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .phone-scroll {
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
+    }
+  </style>
+</head>
+<body class="bg-white text-[#2d2926] antialiased m-0 p-0">
+
+  <!-- BARRE DE CONTRÔLE FLOTTANTE -->
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-[#1f1c1a]/95 backdrop-blur text-white px-3 py-2 rounded-full shadow-2xl border border-white/15 flex flex-wrap items-center justify-center gap-1.5 text-xs max-w-[96vw]">
+    <button onclick="setVariant(1)" id="var-btn-1" class="px-3 py-1.5 rounded-full font-semibold bg-[#c70777] text-white cursor-pointer">1. Éditorial</button>
+    <button onclick="setVariant(2)" id="var-btn-2" class="px-3 py-1.5 rounded-full font-semibold text-white/80 hover:bg-white/10 cursor-pointer">2. Lumineuse</button>
+    <button onclick="setVariant(3)" id="var-btn-3" class="px-3 py-1.5 rounded-full font-semibold text-white/80 hover:bg-white/10 cursor-pointer">3. Portail</button>
+    <span class="w-px h-4 bg-white/20 mx-1"></span>
+    <button onclick="setDevice('desktop')" id="dev-desktop" class="px-3 py-1.5 rounded-full font-semibold bg-white text-[#1f1c1a] cursor-pointer">Desktop</button>
+    <button onclick="setDevice('mobile')" id="dev-mobile" class="px-3 py-1.5 rounded-full font-semibold text-white/80 hover:bg-white/10 cursor-pointer">Mobile (390px)</button>
+  </div>
+
+  <div id="root"></div>
+
+  <script>
+    let currentVariant = 1;
+    let currentDevice = 'desktop';
+    let currentPage = 'home';
+    let pageParams = {};
+    let activePoleId = 'femme';
+    let showAlert = true;
+    let mobileMenuOpen = false;
+    let jobFilter = 'all';
+    let newsFilter = 'all';
+
+    const poles = [
+      { id: 'femme', name: 'Femme mère-enfant', color: '#ea5466', desc: 'Maternité, gynécologie, pédiatrie, néonatalogie, AMP et filière endométriose.', services: ['Notre maternité', 'Gynécologie – Obstétrique', 'Pédiatrie', 'Néonatalogie', 'AMP – Aide Médicale à la Procréation', 'La filière Endométriose'] },
+      { id: 'urgences', name: 'Réponse urgente', color: '#4ba499', desc: 'Urgences 24h/24, imagerie médicale (IRM, Scanner), laboratoire et réanimation.', services: ['SAU – Accueil des urgences', 'Imagerie Médicale (IRM, Scanner)', 'Laboratoire', 'Réanimation & USC', 'Centre de vaccination', 'PASS'] },
+      { id: 'chirurgie', name: 'Chirurgie & Anesthésie', color: '#c8d400', desc: 'Chirurgie ambulatoire, viscérale, orthopédique, ORL, plastique et anesthésie.', services: ['Chirurgie ambulatoire', 'Chirurgie viscérale & urologique', 'Chirurgie traumatologique & ORL', 'Endoscopie', 'Anesthésie'] },
+      { id: 'medecine', name: 'Médecine & Gériatrie', color: '#0083a1', desc: 'Cardiologie, neurologie (UNV), oncologie, diabétologie, gériatrie et soins palliatifs.', services: ['Cardiologie & USIC', 'Neurologie / UNV', 'Hôpital de jour Oncologie', 'Diabétologie & Endocrinologie', 'Gériatrie', 'Soins Palliatifs « Séléné »'] },
+      { id: 'smr', name: 'SMR & Réadaptation', color: '#75529d', desc: 'Rééducation fonctionnelle et accompagnement vers le retour à l\'autonomie.', services: ['Hospitalisation en SMR', 'SMR – Hôpital de jour'] },
+      { id: 'psy', name: 'Santé mentale', color: '#f7a600', desc: 'Psychiatrie adultes et adolescents, addictologie, CMP et unités de proximité.', services: ['Addictologie', 'Urgences psychiatriques', 'CMP & Hôpital de jour Adultes', 'CMP & Hôpital de jour Adolescents', 'Unité 4 saisons'] },
+      { id: 'autonomie', name: 'Autonomie & EHPAD', color: '#766f6c', desc: 'EHPAD La Roselière, foyer de vie et plateforme de répit pour les aidants.', services: ['EHPAD – La Roselière', 'Foyer de vie Le Jardin d\'Opale', 'Plateforme d\'Accompagnement et de Répit'] }
+    ];
+
+    const newsItems = [
+      { id: 'salon', title: 'Nouveau salon des familles pour la maternité', cat: 'vie', catLabel: 'Vie de l\'hôpital', color: '#ea5466', date: 'Novembre 2026', excerpt: 'Un nouvel espace chaleureux aménagé au sein de la maternité pour accueillir les proches dans les meilleures conditions.', body: 'Soutenu par le Fonds Clément et les équipes de la maternité, ce nouveau salon des familles offre un lieu calme, lumineux et confortable pour les parents, fratries et visiteurs. Il dispose d\'un espace détente, d\'un coin enfants et d\'une tisanerie en libre accès.' },
+      { id: 'laser', title: 'Une nouvelle technique laser en Chirurgie', cat: 'innovation', catLabel: 'Soins & Innovation', color: '#0083a1', date: 'Octobre 2026', excerpt: 'Les équipes chirurgicales déploient une technologie laser mini-invasive pour une récupération plus rapide.', body: 'Le plateau technique du Centre Hospitalier de Calais s\'enrichit d\'un nouvel équipement laser de dernière génération. Cette technique permet de réduire la durée d\'hospitalisation, de limiter les douleurs post-opératoires et de favoriser la prise en charge en chirurgie ambulatoire.' },
+      { id: 'diabete', title: 'ETP Diabète : apprendre en s\'amusant', cat: 'prevention', catLabel: 'Prévention', color: '#4ba499', date: 'Octobre 2026', excerpt: 'Des ateliers ludiques d\'éducation thérapeutique pour accompagner les patients diabétiques au quotidien.', body: 'L\'équipe d\'endocrinologie-diabétologie propose des séances collectives interactives pour mieux comprendre l\'alimentation, l\'activité physique et l\'adaptation des traitements. Renseignements et inscriptions auprès du secrétariat de diabétologie.' },
+      { id: 'octobre', title: 'Octobre rose : sensibilisation au dépistage', cat: 'prevention', catLabel: 'Prévention', color: '#c70777', date: 'Octobre 2026', excerpt: 'Projections, stands d\'information et rencontres avec les équipes de la Clinique de la femme.', body: 'Tout au long du mois d\'octobre, le Centre Hospitalier de Calais se mobilise avec ses partenaires locaux pour informer et encourager le dépistage organisé du cancer du sein.' }
+    ];
+
+    const jobs = [
+      { title: 'Infirmier(e) Diplômé(e) d\'État — Urgences / Réanimation', cat: 'paramedical', type: 'CDI / Mutation', service: 'Pôle Réponse urgente' },
+      { title: 'Médecin Gériatre (H/F)', cat: 'medical', type: 'Praticien Hospitalier / Contractuel', service: 'Pôle Médecine & Gériatrie' },
+      { title: 'Manipulateur(trice) en Électroradiologie Médicale', cat: 'paramedical', type: 'CDI / CDD', service: 'Imagerie Médicale' },
+      { title: 'Technicien(ne) Informatique / Systèmes', cat: 'admin', type: 'CDD / CDI', service: 'Direction des Systèmes d\'Information' }
+    ];
+
+    function logoSVG(small = false, monoWhite = false) {
+      const w = small ? 'w-8 h-9' : 'w-10 h-11';
+      const c1 = monoWhite ? '#ffffff' : '#f7a600';
+      const c2 = monoWhite ? '#ffffff' : '#c70777';
+      const c3 = monoWhite ? '#ffffff' : '#c8d400';
+      const stroke = monoWhite ? '#2d2926' : '#ffffff';
+      return `
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="text-right leading-[1.05]">
+            <div class="${small ? 'text-[10px]' : 'text-[12px]'} tracking-[0.06em] font-light ${monoWhite ? 'text-white/90' : 'text-[#766f6c]'}">CENTRE</div>
+            <div class="${small ? 'text-[10px]' : 'text-[12px]'} tracking-[0.06em] font-light ${monoWhite ? 'text-white/90' : 'text-[#766f6c]'}">HOSPITALIER</div>
+            <div class="${small ? 'text-[8.5px]' : 'text-[9.5px]'} font-bold italic ${monoWhite ? 'text-white' : 'text-[#5c5653]'} mt-0.5">Dr Jean Eric TECHER</div>
+            <div class="${small ? 'text-[12px]' : 'text-[14px]'} italic font-semibold ${monoWhite ? 'text-white' : 'text-[#c70777]'} -mt-0.5">Calais</div>
+          </div>
+          <svg class="${w} shrink-0" viewBox="0 0 64 74" fill="none">
+            <path d="M27 6C14 6 6 16 7 28C8 37 15 41 24 40C35 39 42 30 41 19C40 10 35 6 27 6Z" fill="${c1}"/>
+            <path d="M36 9C31 12 29 17 31 22C33 27 25 30 20 35C16 39 15 46 17 55" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M21 44C12 44 7 50 9 58C11 66 20 71 29 69C37 67 40 59 37 52C34 46 28 44 21 44Z" fill="${c2}"/>
+            <path d="M55 26C47 28 40 38 40 48C40 57 46 64 53 63C60 62 63 51 62 39C61 30 59 25 55 26Z" fill="${c3}"/>
+          </svg>
+        </div>
+      `;
+    }
+
+    function socialIcons(light = false) {
+      const cls = light ? 'text-white/80 hover:text-white' : 'text-[#766f6c] hover:text-[#c70777]';
+      return `
+        <div class="flex items-center gap-2.5">
+          <a href="#" onclick="event.preventDefault()" class="${cls}" aria-label="Facebook"><svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z"/></svg></a>
+          <a href="#" onclick="event.preventDefault()" class="${cls}" aria-label="LinkedIn"><svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg></a>
+          <a href="#" onclick="event.preventDefault()" class="${cls}" aria-label="X"><svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="#" onclick="event.preventDefault()" class="${cls}" aria-label="YouTube"><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2 31.4 31.4 0 000 12a31.4 31.4 0 00.5 5.8 3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1A31.4 31.4 0 0024 12a31.4 31.4 0 00-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a>
+        </div>
+      `;
+    }
+
+    // --- NAVIGATION ---
+    function nav(page, params = {}) {
+      currentPage = page;
+      pageParams = params;
+      mobileMenuOpen = false;
+      render();
+      const phoneScroll = document.querySelector('.phone-scroll');
+      if (phoneScroll) phoneScroll.scrollTo({ top: 0, behavior: 'smooth' });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setVariant(v) {
+      currentVariant = v;
+      currentPage = 'home';
+      [1,2,3].forEach(i => {
+        document.getElementById(`var-btn-${i}`).className = i === v
+          ? 'px-3 py-1.5 rounded-full font-semibold bg-[#c70777] text-white cursor-pointer'
+          : 'px-3 py-1.5 rounded-full font-semibold text-white/80 hover:bg-white/10 cursor-pointer';
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setDevice(d) {
+      currentDevice = d;
+      document.getElementById('dev-desktop').className = d === 'desktop'
+        ? 'px-3 py-1.5 rounded-full font-semibold bg-white text-[#1f1c1a] cursor-pointer'
+        : 'px-3 py-1.5 rounded-full font-semibold text-white/80 hover:bg-white/10 cursor-pointer';
+      document.getElementById('dev-mobile').className = d === 'mobile'
+        ? 'px-3 py-1.5 rounded-full font-semibold bg-white text-[#1f1c1a] cursor-pointer'
+        : 'px-3 py-1.5 rounded-full font-semibold text-white/80 hover:bg-white/10 cursor-pointer';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- HEADERS DESKTOP (3 STYLES DIFFÉRENTS) ---
+    function renderDesktopHeader() {
+      const alertHtml = showAlert ? `
+        <div class="bg-[#2d2926] text-white text-xs sm:text-sm px-6 lg:px-12 py-2 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#f7a600] text-[#2d2926] uppercase">Info</span>
+            <span><strong>Visiteurs &amp; patients :</strong> le port du masque reste recommandé en cas de symptômes respiratoires. <button onclick="nav('sejour')" class="underline ml-1 cursor-pointer">Consignes visites</button></span>
+          </div>
+          <button onclick="showAlert=false;render();" class="text-white/70 hover:text-white cursor-pointer">✕</button>
+        </div>` : '';
+
+      if (currentVariant === 1) {
+        return `
+          <div class="fixed top-0 left-0 right-0 z-40 shadow-sm">
+            ${alertHtml}
+            <div class="bg-[#f5f3f1] border-b border-[#e8e4e0] px-6 lg:px-12 py-1.5 flex items-center justify-between text-xs text-[#5c5653]">
+              <div class="flex items-center gap-4">
+                <span>Standard : <strong class="text-[#2d2926]">03 21 46 33 33</strong></span>
+                <button onclick="nav('urgences')" class="text-[#c70777] font-semibold cursor-pointer">• Urgence vitale : SAMU 15</button>
+              </div>
+              <div class="flex items-center gap-4">
+                ${socialIcons(false)}
+                <button onclick="document.documentElement.classList.toggle('font-large')" class="px-2 py-0.5 rounded border border-[#d5cfc9] bg-white font-semibold cursor-pointer">A+</button>
+              </div>
+            </div>
+            <header class="bg-white border-b border-[#ece8e4] px-6 lg:px-12 h-16 flex items-center justify-between gap-4">
+              <button onclick="nav('home')" class="cursor-pointer">${logoSVG()}</button>
+              <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#3d3835]">
+                <button onclick="nav('home')" class="${currentPage==='home'?'text-[#c70777]':'hover:text-[#c70777]'} cursor-pointer">Accueil</button>
+                <button onclick="nav('offre')" class="${currentPage==='offre'||currentPage==='service'?'text-[#c70777]':'hover:text-[#c70777]'} cursor-pointer">Offre de soins</button>
+                <button onclick="nav('sejour')" class="${currentPage==='sejour'||currentPage==='paiement'?'text-[#c70777]':'hover:text-[#c70777]'} cursor-pointer">Patients &amp; Visiteurs</button>
+                <button onclick="nav('urgences')" class="${currentPage==='urgences'?'text-[#c70777]':'hover:text-[#c70777]'} cursor-pointer">Urgences</button>
+                <button onclick="nav('actualites')" class="${currentPage==='actualites'||currentPage==='article'?'text-[#c70777]':'hover:text-[#c70777]'} cursor-pointer">Actualités</button>
+                <button onclick="nav('fonds')" class="${currentPage==='fonds'?'text-[#c70777]':'hover:text-[#c70777]'} cursor-pointer">Fonds Clément</button>
+                <button onclick="nav('recrutement')" class="${currentPage==='recrutement'?'text-[#c70777]':'hover:text-[#c70777]'} cursor-pointer">Recrutement</button>
+              </nav>
+              <button onclick="nav('rdv')" class="px-5 py-2 rounded-full bg-[#c70777] hover:bg-[#a60663] text-white text-sm font-semibold cursor-pointer">Prendre RDV</button>
+            </header>
+          </div>
+        `;
+      }
+
+      if (currentVariant === 2) {
+        return `
+          <div class="fixed top-0 left-0 right-0 z-40 shadow-md">
+            ${alertHtml}
+            <div class="bg-white px-6 lg:px-12 h-16 flex items-center justify-between gap-4 border-b border-[#ece8e4]">
+              <button onclick="nav('home')" class="cursor-pointer">${logoSVG()}</button>
+              <div class="hidden md:flex items-center gap-6 text-xs text-[#5c5653]">
+                <span>Standard : <strong class="text-[#2d2926]">03 21 46 33 33</strong></span>
+                <button onclick="nav('urgences')" class="px-2.5 py-1 rounded-full bg-[#c70777]/10 text-[#c70777] font-bold cursor-pointer">SAMU 15</button>
+                ${socialIcons(false)}
+              </div>
+              <button onclick="nav('rdv')" class="px-5 py-2 rounded-full bg-[#c70777] hover:bg-[#a60663] text-white text-sm font-semibold cursor-pointer">Prendre RDV</button>
+            </div>
+            <nav class="bg-[#c70777] text-white px-6 lg:px-12 h-11 flex items-center justify-center gap-7 text-sm font-semibold overflow-x-auto">
+              <button onclick="nav('home')" class="hover:underline cursor-pointer shrink-0">Accueil</button>
+              <button onclick="nav('offre')" class="hover:underline cursor-pointer shrink-0">Offre de soins</button>
+              <button onclick="nav('sejour')" class="hover:underline cursor-pointer shrink-0">Mon séjour &amp; Visites</button>
+              <button onclick="nav('urgences')" class="hover:underline cursor-pointer shrink-0">Urgences 24h/24</button>
+              <button onclick="nav('actualites')" class="hover:underline cursor-pointer shrink-0">Actualités</button>
+              <button onclick="nav('fonds')" class="hover:underline cursor-pointer shrink-0">Fonds Clément</button>
+              <button onclick="nav('recrutement')" class="hover:underline cursor-pointer shrink-0">Recrutement</button>
+            </nav>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="fixed top-0 left-0 right-0 z-40 shadow-sm">
+          ${alertHtml}
+          <header class="bg-white border-b border-[#e8e4e0] px-6 lg:px-12 py-2.5 flex items-center justify-between gap-4">
+            <button onclick="nav('home')" class="cursor-pointer">${logoSVG()}</button>
+            <div class="hidden md:flex items-center bg-[#f5f3f1] rounded-full px-4 py-2 w-72 lg:w-96 border border-[#e5e0db] focus-within:border-[#c70777]">
+              <input id="hdr-search" type="text" placeholder="Rechercher un service..." class="w-full text-xs sm:text-sm bg-transparent focus:outline-none" onkeydown="if(event.key==='Enter') nav('offre', {q: this.value})" />
+              <button onclick="nav('offre', {q: document.getElementById('hdr-search').value})" class="text-[#c70777] font-bold text-xs ml-2 cursor-pointer">OK</button>
+            </div>
+            <nav class="hidden xl:flex items-center gap-5 text-sm font-semibold text-[#3d3835]">
+              <button onclick="nav('offre')" class="hover:text-[#c70777] cursor-pointer">Services</button>
+              <button onclick="nav('urgences')" class="hover:text-[#4ba499] cursor-pointer">Urgences</button>
+              <button onclick="nav('sejour')" class="hover:text-[#0083a1] cursor-pointer">Démarches</button>
+              <button onclick="nav('actualites')" class="hover:text-[#c70777] cursor-pointer">Actualités</button>
+              <button onclick="nav('recrutement')" class="hover:text-[#c70777] cursor-pointer">Recrutement</button>
+            </nav>
+            <div class="flex items-center gap-3">
+              <div class="hidden sm:block">${socialIcons(false)}</div>
+              <button onclick="nav('rdv')" class="px-4 py-2 rounded-xl bg-[#c70777] text-white text-xs sm:text-sm font-bold cursor-pointer">Prendre RDV</button>
+            </div>
+          </header>
+        </div>
+      `;
+    }
+
+    // --- CONTENU DES VRAIES PAGES LIÉES (COMPATIBLE DESKTOP & MOBILE) ---
+    function pageBanner(badge, title, subtitle, color = '#c70777', compact = false) {
+      const pad = compact ? 'p-4' : 'px-6 lg:px-12 py-10';
+      return `
+        <div class="w-full bg-[#faf9f8] border-b border-[#ece8e4] ${pad}">
+          <button onclick="nav('home')" class="inline-flex items-center gap-1 text-xs font-bold text-[#766f6c] hover:text-[#c70777] mb-3 cursor-pointer">← Retour à l'accueil</button>
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full text-white mb-2" style="background:${color};">${badge}</span>
+            <h1 class="${compact ? 'text-xl' : 'text-3xl sm:text-4xl'} font-bold text-[#2d2926]">${title}</h1>
+            ${subtitle ? `<p class="${compact ? 'text-xs' : 'text-sm sm:text-base'} text-[#5c5653] mt-1.5 max-w-3xl">${subtitle}</p>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPageContent(compact = false) {
+      const pCls = compact ? 'p-4 space-y-4' : 'px-6 lg:px-12 py-12 space-y-8';
+
+      // 1. OFFRE DE SOINS / ANNUAIRE
+      if (currentPage === 'offre') {
+        const q = (pageParams.q || '').toLowerCase();
+        const filteredPoles = poles.map(p => ({
+          ...p,
+          services: q ? p.services.filter(s => s.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)) : p.services
+        })).filter(p => p.services.length > 0);
+
+        return `
+          ${pageBanner('Annuaire médical', 'Notre offre de soins', 'Retrouvez l\'ensemble des 7 pôles et services du Centre Hospitalier de Calais.', '#c70777', compact)}
+          <div class="${pCls}">
+            <div class="flex items-center bg-white rounded-xl border border-[#dcd6d0] p-1.5 max-w-xl">
+              <input id="annuaire-q" value="${pageParams.q || ''}" oninput="pageParams.q=this.value;render();" type="text" placeholder="Filtrer par spécialité (ex : Maternité, IRM, Cardiologie...)" class="w-full px-3 py-1.5 text-sm focus:outline-none" />
+              ${q ? `<button onclick="pageParams.q='';render();" class="px-2 text-xs text-[#766f6c] cursor-pointer">Effacer</button>` : ''}
+            </div>
+            <div class="grid ${compact ? 'grid-cols-1 gap-4' : 'md:grid-cols-2 lg:grid-cols-3 gap-6'}">
+              ${filteredPoles.map(p => `
+                <div class="rounded-2xl bg-white border border-[#e8e4e0] p-5 space-y-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-3 h-7 rounded-full" style="background:${p.color};"></span>
+                    <h2 class="font-bold text-base text-[#2d2926]">Pôle ${p.name}</h2>
+                  </div>
+                  <p class="text-xs text-[#5c5653]">${p.desc}</p>
+                  <div class="space-y-1.5 pt-1">
+                    ${p.services.map(s => `
+                      <button onclick="nav('service', {name:'${s.replace(/'/g,"\\'")}', pole:'${p.name.replace(/'/g,"\\'")}', color:'${p.color}'})" class="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[#faf9f8] hover:bg-[#c70777]/8 text-xs font-semibold text-left cursor-pointer">
+                        <span>${s}</span><span class="text-[#c70777]">→</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // 2. FICHE SERVICE DÉTAILLÉE
+      if (currentPage === 'service') {
+        const sName = pageParams.name || 'Notre maternité';
+        const pName = pageParams.pole || 'Femme mère-enfant';
+        const color = pageParams.color || '#ea5466';
+        return `
+          ${pageBanner('Pôle ' + pName, sName, 'Prise en charge médicale, consultations spécialisées et accompagnement personnalisé.', color, compact)}
+          <div class="${pCls} grid ${compact ? 'grid-cols-1' : 'lg:grid-cols-12'} gap-6">
+            <div class="${compact ? '' : 'lg:col-span-8'} space-y-5">
+              <div class="p-5 rounded-2xl bg-white border border-[#e8e4e0] space-y-2.5">
+                <h2 class="font-bold text-lg">Présentation &amp; Missions</h2>
+                <p class="text-sm text-[#5c5653] leading-relaxed">Le service <strong>${sName}</strong> assure les consultations externes, les bilans diagnostiques et le suivi des patients du Calaisis en lien étroit avec les médecins de ville et les autres pôles du CH Calais.</p>
+                <div class="flex flex-wrap gap-2 pt-2">
+                  <span class="px-2.5 py-1 rounded-full bg-[#faf9f8] border border-[#e5e0db] text-xs font-medium">Consultations programmées</span>
+                  <span class="px-2.5 py-1 rounded-full bg-[#faf9f8] border border-[#e5e0db] text-xs font-medium">Avis spécialisé</span>
+                  <span class="px-2.5 py-1 rounded-full bg-[#faf9f8] border border-[#e5e0db] text-xs font-medium">Suivi post-hospitalisation</span>
+                </div>
+              </div>
+              <div class="p-5 rounded-2xl bg-white border border-[#e8e4e0] space-y-3">
+                <h2 class="font-bold text-lg">Équipe médicale</h2>
+                <div class="grid ${compact ? 'grid-cols-1' : 'sm:grid-cols-2'} gap-3 text-sm">
+                  <div class="p-3.5 rounded-xl bg-[#faf9f8]"><strong>Chef de service</strong><div class="text-xs text-[#5c5653] mt-0.5">Dr Jean-Marc DUPONT</div></div>
+                  <div class="p-3.5 rounded-xl bg-[#faf9f8]"><strong>Cadre de santé</strong><div class="text-xs text-[#5c5653] mt-0.5">Mme Sophie LAURENT</div></div>
+                </div>
+              </div>
+              <div class="p-5 rounded-2xl bg-white border border-[#e8e4e0] space-y-2">
+                <h2 class="font-bold text-lg">Documents utiles</h2>
+                <button onclick="alert('Téléchargement du livret PDF (simulation)')" class="inline-flex items-center gap-2 text-sm font-semibold text-[#c70777] hover:underline cursor-pointer">📄 Télécharger le livret d'accueil du service (PDF)</button>
+              </div>
+            </div>
+            <aside class="${compact ? '' : 'lg:col-span-4'} space-y-4">
+              <div class="p-5 rounded-2xl bg-[#faf9f8] border border-[#e8e4e0] space-y-3">
+                <h3 class="font-bold text-base">Informations pratiques</h3>
+                <div class="text-sm text-[#5c5653] space-y-1.5">
+                  <div><strong>Secrétariat :</strong> 03 21 46 33 33</div>
+                  <div><strong>Horaires :</strong> Lun – Ven, 8h30 – 17h00</div>
+                  <div><strong>Localisation :</strong> Bâtiment principal, 2e étage</div>
+                </div>
+                <button onclick="nav('rdv')" class="w-full py-2.5 rounded-full bg-[#c70777] text-white text-sm font-bold cursor-pointer">Prendre rendez-vous</button>
+                <button onclick="nav('sejour')" class="w-full py-2 rounded-full bg-white border border-[#d5cfc9] text-xs font-semibold cursor-pointer">Préparer ma venue</button>
+              </div>
+            </aside>
+          </div>
+        `;
+      }
+
+      // 3. PRENDRE RDV
+      if (currentPage === 'rdv') {
+        return `
+          ${pageBanner('Consultations & Examens', 'Prendre rendez-vous', 'Choisissez le mode de prise de rendez-vous adapté à votre besoin.', '#c70777', compact)}
+          <div class="${pCls}">
+            <div class="grid ${compact ? 'grid-cols-1' : 'md:grid-cols-3'} gap-5">
+              <div class="p-6 rounded-2xl bg-white border-2 border-[#c70777]/30 space-y-3">
+                <span class="text-xs font-bold uppercase text-[#c70777]">Option 1 • Rapide</span>
+                <h2 class="font-bold text-lg">En ligne 24h/24</h2>
+                <p class="text-sm text-[#5c5653]">Prenez rendez-vous directement sur notre portail patient sécurisé pour les spécialités ouvertes à la réservation en ligne.</p>
+                <button onclick="alert('Redirection vers le portail de prise de RDV en ligne')" class="px-4 py-2 rounded-full bg-[#c70777] text-white text-xs font-bold cursor-pointer">Accéder au portail RDV →</button>
+              </div>
+              <div class="p-6 rounded-2xl bg-white border border-[#e8e4e0] space-y-3">
+                <span class="text-xs font-bold uppercase text-[#0083a1]">Option 2 • Standard</span>
+                <h2 class="font-bold text-lg">Par téléphone</h2>
+                <p class="text-sm text-[#5c5653]">Appelez le standard au <strong>03 21 46 33 33</strong> (du lundi au vendredi, 8h30 – 17h00) ou consultez la fiche du service souhaité.</p>
+                <button onclick="nav('offre')" class="px-4 py-2 rounded-full bg-[#faf9f8] border border-[#dcd6d0] text-xs font-bold cursor-pointer">Trouver un service</button>
+              </div>
+              <div class="p-6 rounded-2xl bg-[#faf9f8] border border-[#e8e4e0] space-y-2.5">
+                <span class="text-xs font-bold uppercase text-[#766f6c]">À préparer</span>
+                <h2 class="font-bold text-lg">Pièces à apporter</h2>
+                <ul class="text-sm text-[#5c5653] list-disc pl-4 space-y-1">
+                  <li>Pièce d'identité en cours de validité</li>
+                  <li>Carte Vitale à jour &amp; carte de mutuelle</li>
+                  <li>Courrier du médecin traitant &amp; examens récents</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 4. URGENCES
+      if (currentPage === 'urgences') {
+        return `
+          ${pageBanner('Accueil 24h/24 • 7j/7', 'Urgences & Soins non programmés', 'Les bons réflexes avant de vous rendre aux urgences du Centre Hospitalier de Calais.', '#4ba499', compact)}
+          <div class="${pCls}">
+            <div class="p-5 rounded-2xl bg-[#c70777] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-bold uppercase text-white/80">Urgence vitale ou doute</div>
+                <div class="text-xl font-bold mt-0.5">Appelez d'abord le 15 (SAMU)</div>
+                <p class="text-xs sm:text-sm text-white/90 mt-1">Un médecin régulateur évalue votre situation et vous oriente vers la prise en charge la plus adaptée.</p>
+              </div>
+              <a href="tel:15" class="px-6 py-3 rounded-full bg-white text-[#c70777] font-extrabold text-sm text-center shrink-0">📞 Appeler le 15</a>
+            </div>
+            <div class="grid ${compact ? 'grid-cols-1' : 'md:grid-cols-3'} gap-5">
+              <div class="p-5 rounded-2xl bg-white border border-[#e8e4e0]"><h3 class="font-bold text-base text-[#4ba499]">Urgences Adultes</h3><p class="text-sm text-[#5c5653] mt-1">Entrée dédiée 1601 Bd des Justes, Calais. Accueil 24h/24.</p></div>
+              <div class="p-5 rounded-2xl bg-white border border-[#e8e4e0]"><h3 class="font-bold text-base text-[#ea5466]">Urgences Pédiatriques</h3><p class="text-sm text-[#5c5653] mt-1">Prise en charge dédiée aux nourrissons, enfants et adolescents.</p></div>
+              <div class="p-5 rounded-2xl bg-white border border-[#e8e4e0]"><h3 class="font-bold text-base text-[#f7a600]">Urgences Psychiatriques</h3><p class="text-sm text-[#5c5653] mt-1">Équipe dédiée de psychiatrie de liaison et d'accueil d'urgence.</p></div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 5. MON SÉJOUR & DÉMARCHES
+      if (currentPage === 'sejour') {
+        return `
+          ${pageBanner('Patients & Visiteurs', 'Mon séjour, Visites & Démarches', 'Toutes les informations pratiques pour préparer votre hospitalisation ou rendre visite à un proche.', '#75529d', compact)}
+          <div class="${pCls} grid ${compact ? 'grid-cols-1' : 'md:grid-cols-2'} gap-5">
+            <div class="p-6 rounded-2xl bg-white border border-[#e8e4e0] space-y-2">
+              <h2 class="font-bold text-lg">1. Pré-admission &amp; Admission</h2>
+              <p class="text-sm text-[#5c5653]">Présentez-vous au bureau des admissions muni de votre pièce d'identité, carte Vitale, mutuelle et livret de famille (pour la maternité).</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-white border border-[#e8e4e0] space-y-2">
+              <h2 class="font-bold text-lg">2. Venir à l'hôpital &amp; Visites</h2>
+              <p class="text-sm text-[#5c5653]"><strong>Adresse :</strong> 1601 Boulevard des Justes, 62100 Calais.<br/><strong>Parking gratuit</strong> visiteurs &amp; accès bus Imag'in.<br/><strong>Horaires de visite :</strong> 13h30 – 20h00 (sauf consignes spécifiques).</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-white border border-[#e8e4e0] space-y-3">
+              <h2 class="font-bold text-lg">3. Paiement en ligne (PayFiP)</h2>
+              <p class="text-sm text-[#5c5653]">Réglez vos frais de séjour ou consultations externes en ligne de manière 100% sécurisée.</p>
+              <button onclick="nav('paiement')" class="px-4 py-2 rounded-full bg-[#0083a1] text-white text-xs font-bold cursor-pointer">Accéder au paiement en ligne →</button>
+            </div>
+            <div class="p-6 rounded-2xl bg-white border border-[#e8e4e0] space-y-2">
+              <h2 class="font-bold text-lg">4. Demande de dossier médical</h2>
+              <p class="text-sm text-[#5c5653]">Vous pouvez demander une copie de votre dossier médical par courrier adressé à la Direction des Relations avec les Usagers.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // 6. PAIEMENT EN LIGNE
+      if (currentPage === 'paiement') {
+        return `
+          ${pageBanner('Service sécurisé PayFiP', 'Paiement en ligne', 'Réglez votre facture hospitalière (avis des sommes à payer) par carte bancaire en quelques clics.', '#0083a1', compact)}
+          <div class="${pCls} max-w-3xl">
+            <div class="p-6 rounded-2xl bg-white border border-[#e8e4e0] space-y-4">
+              <h2 class="font-bold text-lg">Munissez-vous de votre avis des sommes à payer</h2>
+              <ul class="text-sm text-[#5c5653] list-disc pl-5 space-y-1.5">
+                <li><strong>Identifiant collectivité</strong> (indiqué dans le talon en bas de votre facture)</li>
+                <li><strong>Référence de la dette</strong> et <strong>montant exact</strong> à régler</li>
+                <li>Votre carte bancaire (paiement sécurisé 3D-Secure par la Direction Générale des Finances Publiques)</li>
+              </ul>
+              <button onclick="alert('Redirection vers le portail officiel PayFiP / TiPi')" class="px-6 py-3 rounded-full bg-[#0083a1] hover:opacity-90 text-white text-sm font-bold cursor-pointer">Payer ma facture sur PayFiP →</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 7. ACTUALITÉS (LISTE)
+      if (currentPage === 'actualites') {
+        const list = newsFilter === 'all' ? newsItems : newsItems.filter(n => n.cat === newsFilter);
+        return `
+          ${pageBanner('Vie de l\'établissement', 'Toutes les actualités', 'Suivez les innovations médicales, les campagnes de prévention et la vie du CH Calais.', '#c70777', compact)}
+          <div class="${pCls}">
+            <div class="flex flex-wrap gap-2">
+              ${[['all','Toutes'],['innovation','Soins & Innovation'],['vie','Vie de l\'hôpital'],['prevention','Prévention']].map(([k,lbl]) => `
+                <button onclick="newsFilter='${k}';render();" class="px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer ${newsFilter===k ? 'bg-[#c70777] text-white' : 'bg-[#faf9f8] border border-[#e5e0db] text-[#5c5653]'}">${lbl}</button>
+              `).join('')}
+            </div>
+            <div class="grid ${compact ? 'grid-cols-1' : 'md:grid-cols-2 lg:grid-cols-3'} gap-5">
+              ${list.map(n => `
+                <article class="bg-white rounded-2xl border border-[#e8e4e0] p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full" style="background:${n.color}18;color:${n.color};">${n.catLabel}</span>
+                      <span class="text-xs text-[#8e8783]">${n.date}</span>
+                    </div>
+                    <h2 class="font-bold text-base mb-2">${n.title}</h2>
+                    <p class="text-sm text-[#5c5653]">${n.excerpt}</p>
+                  </div>
+                  <button onclick="nav('article', {id:'${n.id}'})" class="mt-4 text-sm font-semibold text-[#c70777] text-left cursor-pointer">Lire l'article →</button>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // 8. ARTICLE DÉTAILLÉ
+      if (currentPage === 'article') {
+        const n = newsItems.find(x => x.id === pageParams.id) || newsItems[0];
+        return `
+          ${pageBanner(n.catLabel + ' • ' + n.date, n.title, n.excerpt, n.color, compact)}
+          <div class="${pCls} max-w-3xl">
+            <div class="p-6 rounded-2xl bg-white border border-[#e8e4e0] space-y-4 text-sm sm:text-base text-[#3d3835] leading-relaxed">
+              <p>${n.body}</p>
+              <div class="pt-4 border-t border-[#ece8e4] flex items-center justify-between">
+                <button onclick="nav('actualites')" class="text-xs font-bold text-[#c70777] cursor-pointer">← Toutes les actualités</button>
+                <div class="flex items-center gap-2 text-xs text-[#766f6c]">Partager : ${socialIcons(false)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 9. FONDS CLÉMENT
+      if (currentPage === 'fonds') {
+        return `
+          ${pageBanner('Fonds de dotation', 'Le Fonds Clément', 'Soutenez l\'innovation médicale et le bien-être des patients au Centre Hospitalier de Calais.', '#c70777', compact)}
+          <div class="${pCls} grid ${compact ? 'grid-cols-1' : 'lg:grid-cols-12'} gap-6">
+            <div class="${compact ? '' : 'lg:col-span-7'} space-y-4">
+              <div class="p-6 rounded-2xl bg-white border border-[#e8e4e0] space-y-2">
+                <h2 class="font-bold text-lg">À quoi servent vos dons ?</h2>
+                <p class="text-sm text-[#5c5653]">Les dons financent des projets concrets au bénéfice direct des patients et des familles : aménagement du salon des familles en maternité, équipements de confort en oncologie et pédiatrie, recherche et innovation.</p>
+              </div>
+              <div class="p-5 rounded-2xl bg-[#fdf6fa] border border-[#f0dce7] text-sm text-[#5c5653]">
+                <strong>Avantage fiscal :</strong> votre don est déductible à hauteur de <strong>66%</strong> de votre impôt sur le revenu (60% pour les entreprises).
+              </div>
+            </div>
+            <div class="${compact ? '' : 'lg:col-span-5'} p-6 rounded-2xl bg-white border-2 border-[#c70777]/30 space-y-4">
+              <h3 class="font-bold text-base">Faire un don</h3>
+              <div class="grid grid-cols-3 gap-2 text-sm font-bold">
+                <button onclick="alert('Don de 30€ sélectionné')" class="py-2.5 rounded-xl bg-[#faf9f8] hover:bg-[#c70777] hover:text-white border border-[#e5e0db] cursor-pointer">30 €</button>
+                <button onclick="alert('Don de 50€ sélectionné')" class="py-2.5 rounded-xl bg-[#c70777] text-white cursor-pointer">50 €</button>
+                <button onclick="alert('Don de 100€ sélectionné')" class="py-2.5 rounded-xl bg-[#faf9f8] hover:bg-[#c70777] hover:text-white border border-[#e5e0db] cursor-pointer">100 €</button>
+              </div>
+              <button onclick="alert('Redirection vers le formulaire de don sécurisé')" class="w-full py-3 rounded-full bg-[#c70777] text-white text-sm font-bold cursor-pointer">Soutenir le Fonds Clément</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 10. RECRUTEMENT
+      if (currentPage === 'recrutement') {
+        const list = jobFilter === 'all' ? jobs : jobs.filter(j => j.cat === jobFilter);
+        return `
+          ${pageBanner('Carrières & Formation', 'Travailler au CH Calais', 'Rejoignez les 2 400 professionnels engagés au service des patients du Calaisis.', '#2d2926', compact)}
+          <div class="${pCls}">
+            <div class="flex flex-wrap gap-2">
+              ${[['all','Toutes les offres'],['medical','Médical'],['paramedical','Paramédical'],['admin','Technique & Admin']].map(([k,lbl]) => `
+                <button onclick="jobFilter='${k}';render();" class="px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer ${jobFilter===k ? 'bg-[#2d2926] text-white' : 'bg-[#faf9f8] border border-[#e5e0db] text-[#5c5653]'}">${lbl}</button>
+              `).join('')}
+            </div>
+            <div class="space-y-3">
+              ${list.map(j => `
+                <div class="p-5 rounded-2xl bg-white border border-[#e8e4e0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-base text-[#2d2926]">${j.title}</div>
+                    <div class="text-xs text-[#766f6c] mt-0.5">${j.service} • ${j.type}</div>
+                  </div>
+                  <button onclick="alert('Ouverture du formulaire de candidature pour : ${j.title.replace(/'/g,"\\'")}')" class="px-4 py-2 rounded-full bg-[#c70777] text-white text-xs font-bold shrink-0 cursor-pointer">Postuler</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // 11. MENTIONS LÉGALES / RGAA / RGPD
+      return `
+        ${pageBanner('Conformité', pageParams.title || 'Mentions légales, RGAA & RGPD', 'Engagements d\'accessibilité numérique et de protection des données personnelles du CH Calais.', '#766f6c', compact)}
+        <div class="${pCls} max-w-3xl text-sm text-[#5c5653] space-y-4">
+          <p><strong>Éditeur :</strong> Centre Hospitalier Dr Jean Eric TECHER — 1601 Boulevard des Justes, BP 339 – 62107 Calais cedex.</p>
+          <p><strong>Accessibilité :</strong> Le site est conçu pour répondre aux critères du RGAA (Référentiel Général d'Amélioration de l'Accessibilité).</p>
+          <p><strong>Protection des données :</strong> Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et d'opposition auprès du Délégué à la Protection des Données (DPO) de l'établissement.</p>
+        </div>
+      `;
+    }
+
+    // --- SECTIONS ACCUEIL DESKTOP ---
+    function renderPolesDesktop() {
+      const active = poles.find(p => p.id === activePoleId);
+      return `
+        <section class="w-full py-14 px-6 lg:px-12 bg-white border-b border-[#ece8e4]">
+          <div class="flex items-end justify-between mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#c70777]">Notre offre de soins</span>
+              <h2 class="text-2xl sm:text-3xl font-bold mt-1">Nos 7 pôles &amp; services</h2>
+            </div>
+            <button onclick="nav('offre')" class="text-sm font-bold text-[#c70777] hover:underline cursor-pointer">Voir tout l'annuaire →</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mb-6">
+            ${poles.map(p => `
+              <button onclick="activePoleId='${p.id}';render();" class="text-left p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${p.id === activePoleId ? 'bg-white shadow-md' : 'bg-[#faf9f8] border-transparent hover:bg-white'}" style="${p.id === activePoleId ? `border-color:${p.color};` : ''}">
+                <span class="w-8 h-8 rounded-lg text-white text-xs font-bold flex items-center justify-center" style="background:${p.color};">${p.name.slice(0,2).toUpperCase()}</span>
+                <div class="text-xs font-bold text-[#2d2926]">${p.name}</div>
+              </button>
+            `).join('')}
+          </div>
+          <div class="rounded-3xl bg-[#faf9f8] border border-[#e8e4e0] p-6">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-2 h-8 rounded-full" style="background:${active.color};"></div>
+              <div>
+                <h3 class="text-lg font-bold">Pôle ${active.name}</h3>
+                <p class="text-xs sm:text-sm text-[#5c5653]">${active.desc}</p>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${active.services.map(s => `
+                <button onclick="nav('service',{name:'${s.replace(/'/g,"\\'")}',pole:'${active.name.replace(/'/g,"\\'")}',color:'${active.color}'})" class="flex items-center justify-between p-3.5 rounded-xl bg-white border border-[#ece8e4] hover:border-[#c70777] text-left cursor-pointer">
+                  <span class="text-sm font-medium">${s}</span><span class="text-[#c70777]">→</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderBottomDesktop() {
+      return `
+        <section class="w-full py-14 px-6 lg:px-12 bg-[#faf9f8] border-b border-[#ece8e4]">
+          <div class="flex items-end justify-between mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#c70777]">Vie de l'établissement</span>
+              <h2 class="text-2xl sm:text-3xl font-bold mt-1">Actualités du Centre Hospitalier</h2>
+            </div>
+            <button onclick="nav('actualites')" class="text-sm font-bold text-[#c70777] hover:underline cursor-pointer">Toutes les actualités →</button>
+          </div>
+          <div class="grid md:grid-cols-3 gap-6">
+            ${newsItems.slice(0,3).map(n => `
+              <article class="bg-white rounded-2xl border border-[#e8e4e0] p-6 flex flex-col justify-between">
+                <div>
+                  <span class="inline-block text-[11px] font-bold uppercase px-2.5 py-1 rounded-full mb-3" style="background:${n.color}18;color:${n.color};">${n.catLabel}</span>
+                  <h3 class="text-base font-bold mb-2">${n.title}</h3>
+                  <p class="text-sm text-[#5c5653]">${n.excerpt}</p>
+                </div>
+                <button onclick="nav('article',{id:'${n.id}'})" class="mt-4 text-sm font-semibold text-[#c70777] text-left cursor-pointer">Lire l'article →</button>
+              </article>
+            `).join('')}
+          </div>
+        </section>
+        <section class="w-full py-14 px-6 lg:px-12 bg-white">
+          <div class="grid lg:grid-cols-2 gap-6">
+            <div class="rounded-3xl p-8 bg-[#c70777] text-white flex flex-col justify-between">
+              <div class="space-y-2"><span class="text-xs font-bold uppercase text-white/80">Fonds de dotation</span><h3 class="text-2xl font-bold">Le Fonds Clément</h3><p class="text-sm text-white/90">Soutenez la solidarité et l'innovation en santé pour les patients du Calaisis.</p></div>
+              <button onclick="nav('fonds')" class="mt-5 self-start px-5 py-2.5 rounded-full bg-white text-[#c70777] text-sm font-bold cursor-pointer">Découvrir &amp; Faire un don</button>
+            </div>
+            <div class="rounded-3xl p-8 bg-[#faf9f8] border border-[#e8e4e0] flex flex-col justify-between">
+              <div class="space-y-2"><span class="text-xs font-bold uppercase text-[#766f6c]">Carrières</span><h3 class="text-2xl font-bold text-[#2d2926]">Travailler au CH Calais</h3><p class="text-sm text-[#5c5653]">Rejoignez nos équipes médicales, soignantes, techniques et administratives.</p></div>
+              <button onclick="nav('recrutement')" class="mt-5 self-start px-5 py-2.5 rounded-full bg-[#2d2926] text-white text-sm font-semibold hover:bg-[#c70777] cursor-pointer">Voir nos offres d'emploi</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderDesktopHome() {
+      const topPad = showAlert ? (currentVariant === 2 ? 'pt-[144px]' : currentVariant === 3 ? 'pt-[108px]' : 'pt-[134px]') : (currentVariant === 2 ? 'pt-[108px]' : 'pt-[96px]');
+      if (currentVariant === 1) {
+        return `
+          <div class="${topPad}">
+            <section class="w-full bg-[#fdf6fa] border-b border-[#f0dce7] px-6 lg:px-12 py-14">
+              <div class="grid lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-7 space-y-5">
+                  <span class="inline-flex px-3 py-1 rounded-full bg-[#c70777] text-white text-xs font-bold">Variante 1 — Éditorial coloré</span>
+                  <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1]">Tous engagés pour <span class="text-[#c70777]">votre santé</span> au cœur du Calaisis.</h1>
+                  <p class="text-base sm:text-lg text-[#5c5653] max-w-2xl">Des soins de qualité, sécurisés et accessibles à tous. Trouvez un service ou préparez votre venue.</p>
+                  <div class="flex items-center bg-white rounded-2xl border-2 border-[#c70777]/25 p-1.5 max-w-2xl shadow-sm">
+                    <input id="s1" type="text" placeholder="Rechercher un service (Maternité, Cardiologie, IRM...)" class="w-full px-4 py-2.5 text-sm focus:outline-none" onkeydown="if(event.key==='Enter') nav('offre',{q:this.value})" />
+                    <button onclick="nav('offre',{q:document.getElementById('s1').value})" class="px-5 py-2.5 rounded-xl bg-[#c70777] text-white text-sm font-semibold cursor-pointer">Rechercher</button>
+                  </div>
+                </div>
+                <div class="lg:col-span-5 grid sm:grid-cols-2 gap-3.5">
+                  <button onclick="nav('rdv')" class="p-5 rounded-2xl bg-[#c70777] text-white text-left shadow-sm cursor-pointer"><div class="text-xs font-bold uppercase text-white/80">Consultations</div><div class="text-lg font-bold mt-1">Prendre RDV</div><div class="text-xs text-white/85 mt-2">En ligne ou secrétariat →</div></button>
+                  <button onclick="nav('urgences')" class="p-5 rounded-2xl bg-[#4ba499] text-white text-left shadow-sm cursor-pointer"><div class="text-xs font-bold uppercase text-white/80">24h/24 • 7j/7</div><div class="text-lg font-bold mt-1">Urgences</div><div class="text-xs text-white/85 mt-2">Accès &amp; SAMU 15 →</div></button>
+                  <button onclick="nav('paiement')" class="p-5 rounded-2xl bg-[#0083a1] text-white text-left shadow-sm cursor-pointer"><div class="text-xs font-bold uppercase text-white/80">Facturation</div><div class="text-lg font-bold mt-1">Paiement en ligne</div><div class="text-xs text-white/85 mt-2">Portail PayFiP →</div></button>
+                  <button onclick="nav('sejour')" class="p-5 rounded-2xl bg-white border-2 border-[#75529d]/30 text-[#2d2926] text-left shadow-sm cursor-pointer"><div class="text-xs font-bold uppercase text-[#75529d]">Hospitalisation</div><div class="text-lg font-bold mt-1">Mon séjour</div><div class="text-xs text-[#5c5653] mt-2">Visites &amp; pré-admission →</div></button>
+                </div>
+              </div>
+            </section>
+            ${renderPolesDesktop()}
+            ${renderBottomDesktop()}
+          </div>
+        `;
+      }
+      if (currentVariant === 2) {
+        return `
+          <div class="${topPad}">
+            <section class="w-full bg-[#f4f8f7] border-b border-[#dce9e6] px-6 lg:px-12 pt-14 pb-24">
+              <div class="max-w-4xl mx-auto text-center space-y-5">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-white border border-[#4ba499]/30 text-xs font-bold text-[#0083a1]">Variante 2 — Lumineuse &amp; Menu Magenta</span>
+                <h1 class="text-3xl sm:text-5xl font-bold tracking-tight">Centre Hospitalier de Calais</h1>
+                <p class="text-base sm:text-lg text-[#5c5653] max-w-2xl mx-auto">Humanité, proximité et excellence médicale au service des habitants du Calaisis et de la Côte d'Opale.</p>
+                <div class="flex items-center bg-white rounded-full p-1.5 max-w-2xl mx-auto shadow-md border border-[#d9e5e2]">
+                  <input id="s2" type="text" placeholder="Rechercher un service, un examen..." class="w-full px-5 py-2.5 text-sm focus:outline-none bg-transparent" onkeydown="if(event.key==='Enter') nav('offre',{q:this.value})" />
+                  <button onclick="nav('offre',{q:document.getElementById('s2').value})" class="px-6 py-2.5 rounded-full bg-[#c70777] text-white text-sm font-semibold cursor-pointer">Rechercher</button>
+                </div>
+              </div>
+            </section>
+            <section class="w-full px-6 lg:px-12 -mt-12 relative z-10 pb-6">
+              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <button onclick="nav('rdv')" class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-[#c70777] text-left cursor-pointer"><div class="text-xs font-bold uppercase text-[#c70777]">Consultations</div><div class="text-lg font-bold mt-1">Prendre rendez-vous</div><div class="text-xs text-[#766f6c] mt-1">En ligne ou secrétariat →</div></button>
+                <button onclick="nav('urgences')" class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-[#4ba499] text-left cursor-pointer"><div class="text-xs font-bold uppercase text-[#4ba499]">24h/24 • 7j/7</div><div class="text-lg font-bold mt-1">Urgences &amp; Garde</div><div class="text-xs text-[#766f6c] mt-1">Consignes &amp; SAMU 15 →</div></button>
+                <button onclick="nav('paiement')" class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-[#0083a1] text-left cursor-pointer"><div class="text-xs font-bold uppercase text-[#0083a1]">Facturation</div><div class="text-lg font-bold mt-1">Paiement en ligne</div><div class="text-xs text-[#766f6c] mt-1">Portail PayFiP →</div></button>
+                <button onclick="nav('sejour')" class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-[#75529d] text-left cursor-pointer"><div class="text-xs font-bold uppercase text-[#75529d]">Hospitalisation</div><div class="text-lg font-bold mt-1">Préparer mon séjour</div><div class="text-xs text-[#766f6c] mt-1">Visites &amp; pré-admission →</div></button>
+              </div>
+            </section>
+            ${renderPolesDesktop()}
+            ${renderBottomDesktop()}
+          </div>
+        `;
+      }
+      return `
+        <div class="${topPad}">
+          <section class="w-full bg-white border-b border-[#ece8e4] px-6 lg:px-12 py-12">
+            <div class="max-w-3xl mb-8 space-y-3">
+              <span class="inline-block px-3 py-1 rounded-full bg-[#c70777]/10 text-[#c70777] text-xs font-bold">Variante 3 — Portail Patient</span>
+              <h1 class="text-3xl sm:text-4xl font-bold leading-tight">Tous engagés pour <span class="text-[#c70777]">votre santé</span> au quotidien.</h1>
+              <p class="text-base text-[#5c5653]">Accédez directement aux démarches essentielles ou explorez nos 7 pôles de soins.</p>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <button onclick="nav('rdv')" class="p-6 rounded-2xl bg-[#c70777] text-white text-left cursor-pointer"><div class="text-xs uppercase font-bold text-white/80">Action rapide</div><div class="text-xl font-bold mt-1">Prendre rendez-vous</div><div class="text-xs text-white/85 mt-2">Consultations &amp; examens →</div></button>
+              <button onclick="nav('urgences')" class="p-6 rounded-2xl bg-[#4ba499] text-white text-left cursor-pointer"><div class="text-xs uppercase font-bold text-white/80">Urgences 24h/24</div><div class="text-xl font-bold mt-1">Venir aux Urgences</div><div class="text-xs text-white/85 mt-2">Adultes, pédiatrie, psy →</div></button>
+              <button onclick="nav('paiement')" class="p-6 rounded-2xl bg-[#0083a1] text-white text-left cursor-pointer"><div class="text-xs uppercase font-bold text-white/80">Facturation</div><div class="text-xl font-bold mt-1">Paiement en ligne</div><div class="text-xs text-white/85 mt-2">Portail sécurisé PayFiP →</div></button>
+              <button onclick="nav('sejour')" class="p-6 rounded-2xl bg-[#75529d] text-white text-left cursor-pointer"><div class="text-xs uppercase font-bold text-white/80">Hospitalisation</div><div class="text-xl font-bold mt-1">Mon séjour à l'hôpital</div><div class="text-xs text-white/85 mt-2">Pré-admission &amp; visites →</div></button>
+            </div>
+          </section>
+          ${renderPolesDesktop()}
+          ${renderBottomDesktop()}
+        </div>
+      `;
+    }
+
+    // --- VUE MOBILE (390px) AVEC NAVIGATION COMPLÈTE DANS TOUTES LES PAGES ---
+    function renderMobileView() {
+      const active = poles.find(p => p.id === activePoleId);
+      const mobileHome = `
+        <div class="p-4 ${currentVariant === 1 ? 'bg-[#fdf6fa]' : currentVariant === 2 ? 'bg-[#f4f8f7]' : 'bg-white'} border-b border-[#ece8e4] space-y-3.5">
+          <h1 class="text-xl font-bold leading-tight">Tous engagés pour <span class="text-[#c70777]">votre santé</span>.</h1>
+          <p class="text-xs text-[#5c5653]">Trouvez un service, prenez rendez-vous ou préparez votre venue au CH Calais.</p>
+          <div class="flex items-center bg-white rounded-xl border border-[#dcd6d0] p-1">
+            <input id="ms" type="text" placeholder="Rechercher un service..." class="w-full px-2.5 py-1.5 text-xs focus:outline-none" />
+            <button onclick="nav('offre',{q:document.getElementById('ms').value})" class="px-3 py-1.5 rounded-lg bg-[#c70777] text-white text-xs font-bold cursor-pointer">OK</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button onclick="nav('rdv')" class="p-3 rounded-xl bg-[#c70777] text-white text-left cursor-pointer"><div class="text-xs font-bold">Prendre RDV</div><div class="text-[10px] text-white/80">Consultations</div></button>
+            <button onclick="nav('urgences')" class="p-3 rounded-xl bg-[#4ba499] text-white text-left cursor-pointer"><div class="text-xs font-bold">Urgences</div><div class="text-[10px] text-white/80">24h/24 • SAMU 15</div></button>
+            <button onclick="nav('paiement')" class="p-3 rounded-xl bg-[#0083a1] text-white text-left cursor-pointer"><div class="text-xs font-bold">Paiement</div><div class="text-[10px] text-white/80">PayFiP en ligne</div></button>
+            <button onclick="nav('sejour')" class="p-3 rounded-xl bg-[#75529d] text-white text-left cursor-pointer"><div class="text-xs font-bold">Mon séjour</div><div class="text-[10px] text-white/80">Visites &amp; accès</div></button>
+          </div>
+        </div>
+        <div class="p-4 border-b border-[#ece8e4]">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-base font-bold">Nos 7 pôles</div>
+            <button onclick="nav('offre')" class="text-xs font-bold text-[#c70777] cursor-pointer">Tout voir →</button>
+          </div>
+          <div class="flex gap-2 overflow-x-auto pb-2">
+            ${poles.map(p => `<button onclick="activePoleId='${p.id}';render();" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border-2 shrink-0 cursor-pointer" style="${p.id===activePoleId?`background:${p.color};color:#fff;border-color:${p.color};`:'background:#faf9f8;border-color:transparent;'}">${p.name}</button>`).join('')}
+          </div>
+          <div class="mt-2.5 space-y-2">
+            ${active.services.slice(0,4).map(s => `<button onclick="nav('service',{name:'${s.replace(/'/g,"\\'")}',pole:'${active.name.replace(/'/g,"\\'")}',color:'${active.color}'})" class="w-full p-2.5 rounded-xl bg-[#faf9f8] border border-[#ece8e4] flex items-center justify-between text-xs font-medium text-left cursor-pointer"><span>${s}</span><span class="text-[#c70777]">→</span></button>`).join('')}
+          </div>
+        </div>
+        <div class="p-4 space-y-2.5">
+          <div class="flex items-center justify-between"><div class="text-base font-bold">Actualités</div><button onclick="nav('actualites')" class="text-xs font-bold text-[#c70777] cursor-pointer">Tout voir →</button></div>
+          ${newsItems.slice(0,2).map(n => `<button onclick="nav('article',{id:'${n.id}'})" class="w-full p-3.5 rounded-xl bg-[#faf9f8] border border-[#ece8e4] text-left cursor-pointer"><span class="text-[10px] font-bold uppercase" style="color:${n.color};">${n.catLabel}</span><div class="text-xs font-bold mt-0.5">${n.title}</div></button>`).join('')}
+        </div>
+      `;
+
+      return `
+        <div class="mobile-stage">
+          <div class="mb-3 text-center">
+            <span class="inline-block px-3 py-1 rounded-full bg-white border border-[#dcd6d0] text-xs font-bold shadow-xs">
+              Mobile (390px) • Variante ${currentVariant} • Navigation complète active
+            </span>
+          </div>
+          <div class="phone-frame">
+            ${showAlert ? `<div class="bg-[#2d2926] text-white text-[11px] px-3 py-1.5 flex items-center justify-between shrink-0"><span class="truncate"><strong class="text-[#f7a600]">INFO :</strong> Masque recommandé.</span><button onclick="showAlert=false;render();" class="cursor-pointer">✕</button></div>` : ''}
+            <div class="bg-white px-3.5 py-2.5 flex items-center justify-between border-b border-[#ece8e4] shrink-0">
+              <button onclick="nav('home')" class="cursor-pointer">${logoSVG(true)}</button>
+              <div class="flex items-center gap-2">
+                <button onclick="nav('rdv')" class="px-3 py-1.5 rounded-full bg-[#c70777] text-white text-[11px] font-bold cursor-pointer">RDV</button>
+                <button onclick="mobileMenuOpen=!mobileMenuOpen;render();" class="p-1.5 rounded-lg bg-[#f5f3f1] cursor-pointer">☰</button>
+              </div>
+            </div>
+            ${mobileMenuOpen ? `
+              <div class="bg-[#faf9f8] border-b border-[#e8e4e0] p-4 space-y-2 text-xs font-bold shrink-0">
+                <button onclick="nav('home')" class="block w-full text-left py-1 text-[#c70777]">Accueil</button>
+                <button onclick="nav('offre')" class="block w-full text-left py-1">Offre de soins (7 pôles)</button>
+                <button onclick="nav('urgences')" class="block w-full text-left py-1">Urgences 24h/24</button>
+                <button onclick="nav('sejour')" class="block w-full text-left py-1">Mon séjour &amp; Visites</button>
+                <button onclick="nav('paiement')" class="block w-full text-left py-1">Paiement en ligne</button>
+                <button onclick="nav('actualites')" class="block w-full text-left py-1">Actualités</button>
+                <button onclick="nav('fonds')" class="block w-full text-left py-1">Fonds Clément</button>
+                <button onclick="nav('recrutement')" class="block w-full text-left py-1">Recrutement</button>
+              </div>` : ''}
+            <div class="phone-scroll bg-white">
+              ${currentPage === 'home' ? mobileHome : renderPageContent(true)}
+              <div class="bg-[#2d2926] text-white/80 p-4 text-xs space-y-2 mt-4">
+                <div class="font-bold text-white">CH Dr Jean Eric TECHER — Calais</div>
+                <div>1601 Bd des Justes, 62107 Calais • 03 21 46 33 33</div>
+                ${socialIcons(true)}
+              </div>
+            </div>
+            <div class="bg-white border-t border-[#e8e4e0] px-3 py-2 grid grid-cols-3 gap-2 text-[11px] font-bold text-center shrink-0">
+              <a href="tel:0321463333" class="py-1.5 rounded-lg bg-[#f5f3f1] text-[#2d2926]">📞 Appeler</a>
+              <button onclick="nav('urgences')" class="py-1.5 rounded-lg bg-[#4ba499]/15 text-[#4ba499] cursor-pointer">🏥 Urgences</button>
+              <button onclick="nav('rdv')" class="py-1.5 rounded-lg bg-[#c70777] text-white cursor-pointer">📅 RDV</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('root');
+      if (currentDevice === 'mobile') {
+        root.innerHTML = renderMobileView();
+      } else {
+        const topPad = showAlert ? (currentVariant === 2 ? 'pt-[144px]' : currentVariant === 3 ? 'pt-[108px]' : 'pt-[134px]') : (currentVariant === 2 ? 'pt-[108px]' : 'pt-[96px]');
+        root.innerHTML = renderDesktopHeader()
+          + (currentPage === 'home' ? renderDesktopHome() : `<div class="${topPad}">${renderPageContent(false)}</div>`)
+          + `
+            <footer class="bg-[#2d2926] text-white/80 px-6 lg:px-12 pt-12 pb-20 w-full">
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-8 border-b border-white/10">
+                ${logoSVG(false, true)}
+                <div class="text-sm text-white/70">1601 Bd des Justes, BP 339 – 62107 Calais cedex • Standard : <strong class="text-white">03 21 46 33 33</strong></div>
+                ${socialIcons(true)}
+              </div>
+              <div class="pt-5 text-xs text-white/60 flex flex-wrap justify-between gap-3">
+                <span>© 2026 Centre Hospitalier Dr Jean Eric TECHER — Calais</span>
+                <div class="flex gap-4">
+                  <button onclick="nav('legal',{title:'Accessibilité RGAA'})" class="hover:text-white cursor-pointer">RGAA</button>
+                  <button onclick="nav('legal',{title:'Protection des données (RGPD)'})" class="hover:text-white cursor-pointer">RGPD</button>
+                  <button onclick="nav('legal',{title:'Mentions légales'})" class="hover:text-white cursor-pointer">Mentions légales</button>
+                </div>
+              </div>
+            </footer>
+          `;
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
